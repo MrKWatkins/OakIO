@@ -27,20 +27,19 @@ def publish_runtime():
         run("dotnet", "workload", "install", "wasm-tools", "--skip-manifest-update")
     output = ROOT / "artifacts/wasm"
     shutil.rmtree(output, ignore_errors=True)
-    arguments = ["dotnet", "publish", project, "-c", "Release", "-o", output]
+    arguments = ["dotnet", "publish", project, "-c", "Release", "--self-contained", "-p:UseMonoRuntime=true", "-o", output]
     if version := os.environ.get("VERSION"):
         arguments.append(f"-p:Version={version}")
     run(*arguments)
     runtime = WEB / "dotnet"
     shutil.rmtree(runtime, ignore_errors=True)
     shutil.copytree(output, runtime)
-    for name in ("dotnet.js", "dotnet.native.wasm", "dotnet.native.worker.mjs"):
+    for name in ("dotnet.js", "dotnet.native.wasm", "dotnet.native.js"):
         if not (runtime / name).is_file():
             raise FileNotFoundError(f"Missing threaded runtime asset: {name}")
     resources = {
         "jsModuleNative": [{"name": "dotnet.native.js"}],
         "jsModuleRuntime": [{"name": "dotnet.runtime.js"}],
-        "jsModuleWorker": [{"name": "dotnet.native.worker.mjs"}],
         "wasmNative": [{"name": "dotnet.native.wasm"}],
         "assembly": [
             {"name": p.name, "virtualPath": p.name}
@@ -52,9 +51,12 @@ def publish_runtime():
         ],
     }
     config = {"mainAssemblyName": "MrKWatkins.OakIO.Wasm.dll", "resources": resources}
-    (runtime / "dotnet.boot.js").write_text(
-        "export const config = " + json.dumps(config, indent=2) + ";\n"
-    )
+    loader = runtime / "dotnet.js"
+    source = loader.read_text()
+    marker = "/*! dotnetBootConfig */{}"
+    if source.count(marker) != 1:
+        raise ValueError("Expected one SDK boot configuration marker in dotnet.js")
+    loader.write_text(source.replace(marker, json.dumps(config)))
 
 
 def prepare():

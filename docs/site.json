@@ -117,9 +117,9 @@
   "api": {
     "generator": "sesharp",
     "assemblies": [
-      "src/MrKWatkins.OakIO/bin/Release/net10.0/MrKWatkins.OakIO.dll",
-      "src/MrKWatkins.OakIO.ZXSpectrum/bin/Release/net10.0/MrKWatkins.OakIO.ZXSpectrum.dll",
-      "src/MrKWatkins.OakIO.ZXSpectrumNext/bin/Release/net10.0/MrKWatkins.OakIO.ZXSpectrumNext.dll"
+      "src/MrKWatkins.OakIO/bin/Release/net11.0/MrKWatkins.OakIO.dll",
+      "src/MrKWatkins.OakIO.ZXSpectrum/bin/Release/net11.0/MrKWatkins.OakIO.ZXSpectrum.dll",
+      "src/MrKWatkins.OakIO.ZXSpectrumNext/bin/Release/net11.0/MrKWatkins.OakIO.ZXSpectrumNext.dll"
     ]
   },
   "head": [

@@ -22,7 +22,7 @@ public sealed class PaintNetFile : PaletteFile
         Lines =
         [
             .. PaletteText.ReadLines(data).Select(line =>
-                string.IsNullOrWhiteSpace(line.Text) || line.Text.TrimStart().StartsWith(';')
+                string.IsNullOrWhiteSpace(line.Text) || line.Text.TrimStart().StartsWith(';', StringComparison.Ordinal)
                     ? line
                     : new PaintNetColourEntry([.. line.AsReadOnlySpan()]))
         ];

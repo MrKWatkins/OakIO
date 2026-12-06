@@ -53,7 +53,7 @@ Build and Test runs on pushes and pull requests. Release runs the same validatio
 the next minor version, or enter an explicit stable version. Both publication options default to true. To update only documentation, turn **publish-packages** off
 and leave **publish-docs** on. The API reference then uses the latest released source; `api-ref` can select corrected XML comments from another commit.
 
-Handwritten documentation is in `docs/content`, with navigation and API inputs in `docs/site.json`. Run `python3 docs/preview.py` with Docker, Node and the .NET 10
+Handwritten documentation is in `docs/content`, with navigation and API inputs in `docs/site.json`. Run `python3 docs/preview.py` with Docker, Node and the .NET 11
 SDK installed, or select **Preview documentation** in a JetBrains IDE. Open `http://localhost:5173/OakIO/`.
 
 The shared build calls `scripts/prepare.py` to prepare the WASM workload, test and build the React converter, and stage its runtime and documentation assets.

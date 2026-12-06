@@ -45,7 +45,7 @@ public sealed class GplFile : PaletteFile
         var body = new List<TextLine>();
         foreach (var line in lines.Skip(headerLines))
         {
-            body.Add(string.IsNullOrWhiteSpace(line.Text) || line.Text.TrimStart().StartsWith('#')
+            body.Add(string.IsNullOrWhiteSpace(line.Text) || line.Text.TrimStart().StartsWith('#', StringComparison.Ordinal)
                 ? line : new GplColourEntry([.. line.AsReadOnlySpan()]));
         }
         Lines = body;
