@@ -12,7 +12,7 @@ describe('App', () => {
       convertibleTo: [{ name: 'ZX Spectrum Screen', extension: 'scr' }], sections: [],
     });
     vi.mocked(convert).mockRejectedValueOnce(new Error('An SCR image must be 256 by 192 pixels. Arg_ParamName_Name, image'));
-    vi.mocked(getCompressedFilename).mockResolvedValueOnce('mona.scr');
+    vi.mocked(getCompressedFilename).mockClear();
     render(<App />);
     const file = new File(['bitmap'], 'mona.bmp');
     Object.defineProperty(file, 'arrayBuffer', { value: async () => new ArrayBuffer(1) });
@@ -21,16 +21,19 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Convert' }));
     fireEvent.click(screen.getByRole('button', { name: 'ZX Spectrum Screen (.scr)' }));
     expect(await screen.findByText('An SCR image must be 256 by 192 pixels.')).toBeInTheDocument();
+    expect(getCompressedFilename).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('File:')).toBeEnabled();
     expect(screen.queryByText(/Arg_ParamName_Name/)).not.toBeInTheDocument();
   });
 
-  it('downloads a conversion using an asynchronous filename result', async () => {
+  it('waits for conversion to finish before requesting the download filename', async () => {
     vi.mocked(getInfo).mockResolvedValueOnce({
       format: 'Windows Bitmap', fileExtension: 'bmp', type: 'image',
       convertibleTo: [{ name: 'ZX Spectrum Next Image', extension: 'nxi' }], sections: [],
     });
-    vi.mocked(convert).mockResolvedValueOnce(new Uint8Array([1, 2, 3]));
-    vi.mocked(getCompressedFilename).mockResolvedValueOnce('screen.nxi');
+    let finishConversion!: (bytes: Uint8Array) => void;
+    vi.mocked(convert).mockReturnValueOnce(new Promise(resolve => { finishConversion = resolve; }));
+    vi.mocked(getCompressedFilename).mockClear().mockResolvedValueOnce('screen.nxi');
     const createObjectURL = vi.fn(() => 'blob:converted');
     const revokeObjectURL = vi.fn();
     const NativeURL = URL;
@@ -50,6 +53,9 @@ describe('App', () => {
       await screen.findByText('screen.bmp');
       fireEvent.click(screen.getByRole('button', { name: 'Convert' }));
       fireEvent.click(screen.getByRole('button', { name: 'ZX Spectrum Next Image (.nxi)' }));
+      expect(getCompressedFilename).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('File:')).toBeDisabled();
+      finishConversion(new Uint8Array([1, 2, 3]));
       await vi.waitFor(() => expect(downloads).toEqual([{ filename: 'screen.nxi', href: 'blob:converted' }]));
       expect(convert).toHaveBeenCalledWith('screen.bmp', new Uint8Array(1), 'screen.nxi', 'None');
       expect(getCompressedFilename).toHaveBeenCalledWith('screen.nxi', 'None');

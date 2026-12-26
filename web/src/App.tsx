@@ -62,10 +62,9 @@ function App({ showTitle = true }: { showTitle?: boolean }) {
     setError(null);
 
     try {
-      const [result, downloadFilename] = await Promise.all([
-        convert(fileName, data, outputFilename, compressionFormat),
-        getCompressedFilename(outputFilename, compressionFormat),
-      ]);
+      // Overlapping calls to the threaded WebAssembly runtime can hang in Firefox.
+      const result = await convert(fileName, data, outputFilename, compressionFormat);
+      const downloadFilename = await getCompressedFilename(outputFilename, compressionFormat);
 
       const blob = new Blob([result.buffer as ArrayBuffer]);
       const url = URL.createObjectURL(blob);
@@ -92,6 +91,7 @@ function App({ showTitle = true }: { showTitle?: boolean }) {
           type="file"
           id="fileInput"
           accept=".tap,.tzx,.pzx,.z80,.sna,.nex,.rzx,.gpl,.pal,.txt,.nxp,.bmp,.scr,.nxi,.zip,.gz"
+          disabled={loading || converting !== null}
           onChange={handleFileChange}
         />
         {loading && <span className="loading">Loading…</span>}
